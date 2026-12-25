@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Tools Manager — satu jendela untuk semua tools member kelas",
   "author": "Tools Manager",
+  "repository": "https://github.com/yatnosupri535-cpu/Tools-Manager",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {
@@ -12,7 +13,8 @@
     "dev": "npm run build && electron .",
     "start": "electron .",
     "test": "tsx --test src/**/*.test.ts",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "dist:publish": "npm run build && electron-builder --publish always"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -30,5 +32,8 @@
   },
   "allowScripts": {
     "electron@33.4.11": true
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

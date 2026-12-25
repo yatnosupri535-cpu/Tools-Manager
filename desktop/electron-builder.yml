@@ -5,6 +5,10 @@ directories:
 files:
   - out/**/*
   - package.json
+publish:
+  provider: github
+  owner: yatnosupri535-cpu
+  repo: Tools-Manager
 win:
   target:
     - nsis

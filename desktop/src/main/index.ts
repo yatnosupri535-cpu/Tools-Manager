@@ -6,6 +6,7 @@ import { getDeviceId } from './deviceId.js';
 import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
 import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setLayout, clearAllSessions, closeAllTabs } from './tabs.js';
 import { launchDesktopApp } from './launcher.js';
+import { initUpdater } from './updater.js';
 import type { LicenseState } from '../shared/types.js';
 
 const REASON: Record<string, string> = {
@@ -158,6 +159,7 @@ app.whenReady().then(() => {
   registerIpc();
   createWindow();
   startLicenseLoop();
+  initUpdater();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

@@ -160,6 +160,32 @@ button.icon-btn {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+.update-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 16px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 13px;
+}
+
+.update-banner.subtle {
+  background: #334155;
+}
+
+.update-banner button {
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
 .header-actions {
   display: flex;
   gap: 8px;

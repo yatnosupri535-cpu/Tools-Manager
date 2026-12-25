@@ -1,5 +1,10 @@
 import type { LicenseState, AppEntry } from '../shared/types';
 
+interface UpdateStatus {
+  status: 'checking' | 'downloading' | 'ready' | 'none';
+  version?: string;
+}
+
 declare global {
   interface Window {
     api: {
@@ -16,9 +21,11 @@ declare global {
       focusTab(tabId: string): Promise<void>;
       closeTab(tabId: string): Promise<void>;
       addProfile(appId: string): Promise<string>;
-      setLayout(l: { sidebarOpen: boolean; hasTabs: boolean }): Promise<void>;
+      setLayout(l: { sidebarOpen: boolean; hasTabs: boolean; overlayOpen: boolean }): Promise<void>;
       openExternal(url: string): Promise<void>;
       launchApp(exePath: string): Promise<boolean>;
+      onUpdateStatus(cb: (s: UpdateStatus) => void): void;
+      installUpdate(): Promise<boolean>;
     };
   }
 }

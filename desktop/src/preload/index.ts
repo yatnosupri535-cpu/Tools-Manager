@@ -1,6 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { LicenseState, AppEntry } from '../shared/types.js';
 
+interface UpdateStatus {
+  status: 'checking' | 'downloading' | 'ready' | 'none';
+  version?: string;
+}
+
 contextBridge.exposeInMainWorld('api', {
   activateKey: (key: string): Promise<{ ok: boolean; reason: string }> =>
     ipcRenderer.invoke('license:activate', key),
@@ -24,4 +29,8 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('tabs:setLayout', l),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('tabs:openExternal', url),
   launchApp: (exePath: string): Promise<boolean> => ipcRenderer.invoke('tools:launch', exePath),
+  onUpdateStatus: (cb: (s: UpdateStatus) => void): void => {
+    ipcRenderer.on('update:status', (_e, s: UpdateStatus) => cb(s));
+  },
+  installUpdate: (): Promise<boolean> => ipcRenderer.invoke('update:install'),
 });
