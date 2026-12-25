@@ -458,19 +458,19 @@ button.icon.danger {
 
 .new-tab {
   flex-shrink: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
   padding: 0 12px;
   height: 30px;
   border-radius: 7px;
   display: flex;
   align-items: center;
+  white-space: nowrap;
 }
 
 .new-tab:hover {
-  background: var(--surface-2);
+  background: #1a2533;
   color: var(--text);
 }
 

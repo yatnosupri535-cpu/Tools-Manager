@@ -46,8 +46,8 @@ export default function TabBar({
         ))}
       </div>
       {active?.app.kind === 'web' && (
-        <button className="new-tab" title="Tambah akun" onClick={onAddAccount}>
-          +
+        <button className="new-tab" title="Tambahkan akun" onClick={onAddAccount}>
+          + Tambahkan Akun
         </button>
       )}
     </div>
