@@ -1,5 +1,5 @@
 // GANTI SERVER_URL dengan URL server yang sudah dideploy (HTTPS).
-export const SERVER_URL = 'http://localhost:3000';
+export const SERVER_URL = 'https://tools-manager-production.up.railway.app';
 
 // GANTI public key ini dengan output `node scripts/generate-keys.mjs` (bagian PUBLIC KEY).
 // Public key BUKAN rahasia — boleh disimpan di .exe.
