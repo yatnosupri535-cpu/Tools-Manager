@@ -40,7 +40,6 @@ export default function Sidebar({
         <button className="icon-btn" title="Sembunyikan sidebar" onClick={onToggleSidebar}>
           ☰
         </button>
-        <span className="brand">Tools Manager</span>
       </div>
 
       <div className="sidebar-actions">
