@@ -19,17 +19,48 @@ interface Tab {
 const tabs = new Map<string, Tab>();
 let activeTabId: string | null = null;
 let win: BrowserWindow | null = null;
-let bounds = { x: 0, y: 0, width: 0, height: 0 };
+
+// Ukuran layout ditentukan PASTI di sini (bukan diukur dari DOM, yang tidak
+// reliable di WebContentsView). Nilai ini harus sama dengan CSS renderer.
+const SIDEBAR_WIDTH = 260;
+const HEADER_HEIGHT = 48;
+const TABBAR_HEIGHT = 40;
+
+let layout = { sidebarOpen: true, hasTabs: false, overlayOpen: false };
 
 export function initTabs(w: BrowserWindow): void {
   win = w;
+  w.on('resize', applyBounds);
   setInterval(sleepIdleTabs, SLEEP_CHECK_MS);
 }
 
-export function setContentBounds(b: { x: number; y: number; width: number; height: number }): void {
-  bounds = b;
-  const t = activeTabId ? tabs.get(activeTabId) : null;
-  if (t?.view) t.view.setBounds(bounds);
+// Atur visibilitas + posisi semua view web. Saat ada dialog/overlay DOM di
+// tengah layar, view web WAJIB disembunyikan — view native selalu di atas DOM,
+// jadi kalau tidak disembunyikan, dialog React ketutup.
+function applyBounds(): void {
+  if (!win) return;
+  const [cw, ch] = win.getContentSize();
+  const x = layout.sidebarOpen ? SIDEBAR_WIDTH : 0;
+  const y = HEADER_HEIGHT + (layout.hasTabs ? TABBAR_HEIGHT : 0);
+  const rect = { x, y, width: Math.max(0, cw - x), height: Math.max(0, ch - y) };
+  for (const t of tabs.values()) {
+    if (!t.view) continue;
+    if (t.id !== activeTabId) {
+      t.view.setVisible(false);
+      continue;
+    }
+    if (layout.overlayOpen) {
+      t.view.setVisible(false);
+    } else {
+      t.view.setVisible(true);
+      t.view.setBounds(rect);
+    }
+  }
+}
+
+export function setLayout(l: { sidebarOpen: boolean; hasTabs: boolean; overlayOpen: boolean }): void {
+  layout = l;
+  applyBounds();
 }
 
 function partitionFor(appId: string, profileId: string): string {
@@ -82,11 +113,7 @@ export function focusTab(tabId: string): void {
   tab = tabs.get(tabId)!;
   activeTabId = tabId;
   tab.lastActiveAt = Date.now();
-  for (const t of tabs.values()) {
-    if (!t.view) continue;
-    t.view.setVisible(t.id === tabId);
-    if (t.id === tabId) t.view.setBounds(bounds);
-  }
+  applyBounds();
 }
 
 export function closeTab(tabId: string): void {
@@ -133,6 +160,12 @@ function sleepIdleTabs(): void {
 
 export function addProfileToApp(appId: string): string {
   return addProfile(appId);
+}
+
+export function closeAllTabs(): void {
+  for (const id of [...tabs.keys()]) {
+    closeTab(id);
+  }
 }
 
 // Hapus semua sesi login (cookies/storage) dari seluruh partition profil web app.

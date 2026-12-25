@@ -123,7 +123,9 @@ button.ghost {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 20px;
+  height: 48px;
+  padding: 0 20px;
+  box-sizing: border-box;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -192,7 +194,7 @@ button.danger {
 
 .layout {
   display: flex;
-  min-height: calc(100vh - 53px);
+  min-height: calc(100vh - 48px);
 }
 
 .sidebar {
@@ -347,7 +349,9 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
+  height: 40px;
+  padding: 0 10px;
+  box-sizing: border-box;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }

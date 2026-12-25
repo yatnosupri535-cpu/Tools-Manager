@@ -16,7 +16,7 @@ declare global {
       focusTab(tabId: string): Promise<void>;
       closeTab(tabId: string): Promise<void>;
       addProfile(appId: string): Promise<string>;
-      setBounds(b: { x: number; y: number; width: number; height: number }): Promise<void>;
+      setLayout(l: { sidebarOpen: boolean; hasTabs: boolean }): Promise<void>;
       openExternal(url: string): Promise<void>;
       launchApp(exePath: string): Promise<boolean>;
     };

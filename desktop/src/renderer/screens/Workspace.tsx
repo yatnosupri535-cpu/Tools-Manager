@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import ToolDialog from '../components/ToolDialog';
 import TabBar, { type TabInfo } from '../components/TabBar';
@@ -18,15 +18,7 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   const [unbindError, setUnbindError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number | null>(null);
-
-  const reportBounds = useCallback(() => {
-    const el = contentRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    window.api.setBounds({ x: r.x, y: r.y, width: r.width, height: r.height });
-  }, []);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -38,23 +30,15 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
     window.api.listApps().then(setApps);
   }, []);
 
+  // Kirim state layout ke main — main yang hitung posisi view web dari ukuran
+  // jendela (bukan diukur dari DOM, yang gak reliable di WebContentsView).
   useEffect(() => {
-    reportBounds();
-    const el = contentRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(reportBounds);
-    ro.observe(el);
-    window.addEventListener('resize', reportBounds);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', reportBounds);
-    };
-  }, [reportBounds]);
-
-  // Re-lapor bounds saat tab / sidebar berubah (posisi & ukuran konten berubah).
-  useEffect(() => {
-    requestAnimationFrame(reportBounds);
-  }, [tabs, sidebarOpen, reportBounds]);
+    window.api.setLayout({
+      sidebarOpen,
+      hasTabs: tabs.length > 0,
+      overlayOpen: dialog.open || showUnbind,
+    });
+  }, [sidebarOpen, tabs, dialog.open, showUnbind]);
 
   async function open(app: AppEntry, profileId = 'default') {
     if (app.kind === 'desktop') {
@@ -162,7 +146,7 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
             onOpenExternal={openExternal}
             onAddAccount={addAccount}
           />
-          <div className="content" ref={contentRef}>
+          <div className="content">
             {tabs.length === 0 && <p className="muted">Pilih tool di kiri untuk membuka.</p>}
           </div>
         </div>

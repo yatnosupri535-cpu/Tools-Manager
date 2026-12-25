@@ -4,7 +4,7 @@ import { activate, check, unbind, isValidNow } from './licenseClient.js';
 import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
 import { getDeviceId } from './deviceId.js';
 import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
-import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setContentBounds, clearAllSessions } from './tabs.js';
+import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setLayout, clearAllSessions, closeAllTabs } from './tabs.js';
 import { launchDesktopApp } from './launcher.js';
 import type { LicenseState } from '../shared/types.js';
 
@@ -22,6 +22,9 @@ function monotonicMs(): number {
 let lastOkMonotonic: number | null = null;
 
 function emit(state: LicenseState): void {
+  // Keluar dari Workspace (lock/logout/unbind) → tutup semua tab supaya
+  // view web native tidak menutupi layar login/lock.
+  if (!state.ok) closeAllTabs();
   for (const win of BrowserWindow.getAllWindows()) {
     win.webContents.send('license:state', state);
   }
@@ -125,7 +128,7 @@ function registerIpc(): void {
   ipcMain.handle('tabs:focus', (_e, tabId: string) => focusTab(tabId));
   ipcMain.handle('tabs:close', (_e, tabId: string) => closeTab(tabId));
   ipcMain.handle('tabs:addProfile', (_e, appId: string) => addProfileToApp(appId));
-  ipcMain.handle('tabs:setBounds', (_e, b) => setContentBounds(b));
+  ipcMain.handle('tabs:setLayout', (_e, l) => setLayout(l));
   ipcMain.handle('tabs:openExternal', (_e, url: string) => shell.openExternal(url));
   ipcMain.handle('tools:launch', (_e, exePath: string) => {
     launchDesktopApp(exePath);
