@@ -29,8 +29,10 @@ export function decideActivation(
   if (effectiveStatus(lic.status, lic.expiresAt, now) === 'expired') return { outcome: 'expired' };
   if (lic.deviceHash === deviceHash) return { outcome: 'ok' };
   if (lic.deviceHash === null) {
-    // device di-reset: bind ulang, sisa waktu tetap (expires_at tidak di-reset)
-    return { outcome: 'bind', activatedAt: now, expiresAt: lic.expiresAt! };
+    // device di-reset: bind ulang, sisa waktu tetap (expires_at tidak di-reset).
+    // Guard defensif: kalau state korup (expires_at NULL), fallback ke durasi.
+    const expiresAt = lic.expiresAt ?? computeExpiry(now, lic.durationDays);
+    return { outcome: 'bind', activatedAt: now, expiresAt };
   }
   return { outcome: 'device_mismatch' };
 }
@@ -151,4 +153,33 @@ export async function check(input: {
     });
   }
   return signed(now, { key: input.licenseKey, status: d.outcome, deviceBound: false, expiresAt: null });
+}
+
+export async function unbind(input: {
+  licenseKey: string;
+  deviceHash: string;
+}): Promise<SignedStatus> {
+  const now = new Date();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, device_hash, expires_at FROM licenses WHERE key = ${input.licenseKey}
+  `;
+  const lic = rows[0];
+  if (!lic) {
+    return signed(now, { key: input.licenseKey, status: 'invalid', deviceBound: false, expiresAt: null });
+  }
+  if (lic.device_hash !== input.deviceHash) {
+    return signed(now, { key: input.licenseKey, status: 'device_mismatch', deviceBound: false, expiresAt: null });
+  }
+  await sql.begin(async (tx) => {
+    await tx`UPDATE device_bindings SET unbound_at = now() WHERE license_id = ${lic.id} AND unbound_at IS NULL`;
+    await tx`UPDATE licenses SET device_hash = NULL, updated_at = now() WHERE id = ${lic.id}`;
+  });
+  // sisa masa aktif tidak di-reset (expires_at tetap)
+  return signed(now, {
+    key: input.licenseKey,
+    status: 'ok',
+    deviceBound: false,
+    expiresAt: lic.expires_at ? lic.expires_at.toISOString() : null,
+  });
 }

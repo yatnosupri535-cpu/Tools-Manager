@@ -1,7 +1,8 @@
-import { WebContentsView, BrowserWindow } from 'electron';
+import { WebContentsView, BrowserWindow, session, app } from 'electron';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { AppEntry } from '../shared/types.js';
-import { addProfile } from './store.js';
+import { addProfile, listApps } from './store.js';
 
 const SLEEP_AFTER_MS = 10 * 60 * 1000;
 const SLEEP_CHECK_MS = 60 * 1000;
@@ -47,6 +48,12 @@ function createView(app: AppEntry, profileId: string): WebContentsView {
   view.webContents.setWindowOpenHandler(({ url }) => {
     openWebTab(app, profileId, url);
     return { action: 'deny' };
+  });
+  // Download: tampilkan dialog simpan dengan default folder Downloads.
+  view.webContents.session.on('will-download', (_e, item) => {
+    item.setSaveDialogOptions({
+      defaultPath: join(app.getPath('downloads'), item.getFilename()),
+    });
   });
   return view;
 }
@@ -126,4 +133,14 @@ function sleepIdleTabs(): void {
 
 export function addProfileToApp(appId: string): string {
   return addProfile(appId);
+}
+
+// Hapus semua sesi login (cookies/storage) dari seluruh partition profil web app.
+export async function clearAllSessions(): Promise<void> {
+  for (const appEntry of listApps()) {
+    const profiles = ['default', ...(appEntry.profiles ?? [])];
+    for (const p of profiles) {
+      await session.fromPartition(partitionFor(appEntry.id, p)).clearStorageData();
+    }
+  }
 }

@@ -1,10 +1,10 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'node:path';
-import { activate, check, isValidNow } from './licenseClient.js';
+import { activate, check, unbind, isValidNow } from './licenseClient.js';
 import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
 import { getDeviceId } from './deviceId.js';
 import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
-import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setContentBounds } from './tabs.js';
+import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setContentBounds, clearAllSessions } from './tabs.js';
 import { launchDesktopApp } from './launcher.js';
 import type { LicenseState } from '../shared/types.js';
 
@@ -84,6 +84,26 @@ function registerIpc(): void {
     lastOkMonotonic = null;
     emit({ ok: false, reason: 'Belum ada lisensi.' });
     return { ok: true };
+  });
+
+  ipcMain.handle('license:unbind', async (_e, clearSessions: boolean) => {
+    const key = getLicenseKey();
+    if (!key) return { ok: false, reason: 'Belum ada lisensi.' };
+    try {
+      const deviceId = getDeviceId();
+      const s = await unbind(key, deviceId);
+      const now = monotonicMs();
+      if (s.status === 'ok' && isValidNow(s, PUBLIC_KEYS, now, now)) {
+        clearLicenseKey();
+        lastOkMonotonic = null;
+        if (clearSessions) await clearAllSessions();
+        emit({ ok: false, reason: 'Belum ada lisensi.' });
+        return { ok: true, reason: '' };
+      }
+      return { ok: false, reason: REASON[s.status] ?? 'Gagal lepas perangkat.' };
+    } catch {
+      return { ok: false, reason: 'Tidak bisa terhubung ke server.' };
+    }
   });
 
   ipcMain.handle('license:requestState', async () => {

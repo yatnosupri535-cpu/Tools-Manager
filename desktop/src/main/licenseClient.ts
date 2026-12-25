@@ -10,6 +10,10 @@ export async function check(key: string, deviceId: string): Promise<SignedStatus
   return post('/api/check', { licenseKey: key, deviceHash: deviceId });
 }
 
+export async function unbind(key: string, deviceId: string): Promise<SignedStatus> {
+  return post('/api/unbind', { licenseKey: key, deviceHash: deviceId });
+}
+
 async function post(path: string, body: unknown): Promise<SignedStatus> {
   const res = await fetch(`${SERVER_URL}${path}`, {
     method: 'POST',

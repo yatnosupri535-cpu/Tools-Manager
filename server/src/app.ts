@@ -9,7 +9,9 @@ import { activateRoutes } from './routes/activate.js';
 import { licenseRoutes } from './routes/licenses.js';
 
 export async function buildApp(opts: { logger?: boolean } = {}) {
-  const app = Fastify({ logger: opts.logger ?? false });
+  // trustProxy: di belakang PaaS (Railway/Fly/Render), req.ip adalah IP proxy;
+  // pakai req.ips[0] untuk IP asli klien.
+  const app = Fastify({ logger: opts.logger ?? false, trustProxy: true });
 
   await app.register(cookie);
   app.register(activateRoutes);

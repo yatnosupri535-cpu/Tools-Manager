@@ -20,7 +20,7 @@ export function adminRoutes(app: FastifyInstance): void {
     if (!body.username || !body.password) {
       return reply.code(400).send({ error: 'username dan password wajib' });
     }
-    if (!loginLimiter(req.ip)) {
+    if (!loginLimiter((req.ips && req.ips[0]) || req.ip)) {
       return reply.code(429).send({ error: 'terlalu banyak percobaan, coba lagi nanti' });
     }
     const rows = await getSql()`SELECT id, password_hash FROM admins WHERE username = ${body.username}`;

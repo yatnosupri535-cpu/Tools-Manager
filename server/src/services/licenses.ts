@@ -114,7 +114,13 @@ export async function revokeLicense(id: string): Promise<void> {
 }
 
 export async function activateLicense(id: string): Promise<void> {
-  await getSql()`UPDATE licenses SET status = 'active', updated_at = now() WHERE id = ${id}`;
+  const sql = getSql();
+  const rows = await sql`SELECT expires_at FROM licenses WHERE id = ${id}`;
+  if (!rows[0]) throw new Error('not_found');
+  // Cegah state korup: aktifkan lisensi yang belum pernah aktif (expires_at NULL)
+  // akan menghasilkan 'active' tanpa expiry → crash di activation. Tolak.
+  if (rows[0].expires_at === null) throw new Error('never_activated');
+  await sql`UPDATE licenses SET status = 'active', updated_at = now() WHERE id = ${id}`;
 }
 
 export async function deleteLicense(id: string): Promise<void> {

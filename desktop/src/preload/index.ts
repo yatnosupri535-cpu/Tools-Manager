@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.invoke('license:activate', key),
   getKey: (): Promise<string | null> => ipcRenderer.invoke('license:getKey'),
   clearKey: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('license:clear'),
+  unbindDevice: (clearSessions: boolean): Promise<{ ok: boolean; reason: string }> =>
+    ipcRenderer.invoke('license:unbind', clearSessions),
   requestState: (): Promise<boolean> => ipcRenderer.invoke('license:requestState'),
   onLicenseState: (cb: (s: LicenseState) => void): void => {
     ipcRenderer.on('license:state', (_e, s: LicenseState) => cb(s));

@@ -63,3 +63,15 @@ test('decideCheck: device beda setelah reset → device_mismatch', () => {
   );
   assert.equal(d.outcome, 'device_mismatch');
 });
+
+test('decideActivation: active + device null + expiresAt null (korup) → bind dengan durasi, tidak throw', () => {
+  const d = decideActivation(
+    { status: 'active', deviceHash: null, expiresAt: null, durationDays: 7 },
+    'h1',
+    now,
+  );
+  assert.equal(d.outcome, 'bind');
+  if (d.outcome === 'bind') {
+    assert.equal(d.expiresAt.toISOString(), '2026-12-31T10:00:00.000Z');
+  }
+});

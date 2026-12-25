@@ -6,6 +6,7 @@ declare global {
       activateKey(key: string): Promise<{ ok: boolean; reason: string }>;
       getKey(): Promise<string | null>;
       clearKey(): Promise<{ ok: boolean }>;
+      unbindDevice(clearSessions: boolean): Promise<{ ok: boolean; reason: string }>;
       requestState(): Promise<boolean>;
       onLicenseState(cb: (s: LicenseState) => void): void;
       listApps(): Promise<AppEntry[]>;

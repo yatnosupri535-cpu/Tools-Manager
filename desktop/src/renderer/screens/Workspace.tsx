@@ -12,6 +12,10 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
     open: false,
     editing: null,
   });
+  const [showUnbind, setShowUnbind] = useState(false);
+  const [clearSessions, setClearSessions] = useState(true);
+  const [unbindBusy, setUnbindBusy] = useState(false);
+  const [unbindError, setUnbindError] = useState('');
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -77,13 +81,38 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
     setApps(await window.api.deleteApp(a.id));
   }
 
+  async function doUnbind() {
+    setUnbindBusy(true);
+    setUnbindError('');
+    const res = await window.api.unbindDevice(clearSessions);
+    if (!res.ok) {
+      setUnbindError(res.reason);
+      setUnbindBusy(false);
+      return;
+    }
+    setUnbindBusy(false);
+    setShowUnbind(false);
+  }
+
   return (
     <div className="workspace">
       <header>
         <span className="brand">Tools Manager</span>
-        <button className="ghost" onClick={onLogout}>
-          Ganti lisensi
-        </button>
+        <div className="header-actions">
+          <button
+            className="ghost"
+            onClick={() => {
+              setShowUnbind(true);
+              setClearSessions(true);
+              setUnbindError('');
+            }}
+          >
+            Lepas Perangkat
+          </button>
+          <button className="ghost" onClick={onLogout}>
+            Ganti lisensi
+          </button>
+        </div>
       </header>
       <div className="layout">
         <Sidebar
@@ -113,6 +142,36 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
           onClose={() => setDialog({ open: false, editing: null })}
           onSave={save}
         />
+      )}
+      {showUnbind && (
+        <div className="overlay" onClick={() => setShowUnbind(false)}>
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h3>Lepas perangkat</h3>
+            <div className="dialog-body">
+              <p>
+                Lisensi akan dilepas dari perangkat ini dan bisa dipasang di device lain.
+                Sisa masa aktif tidak berubah.
+              </p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={clearSessions}
+                  onChange={(e) => setClearSessions(e.target.checked)}
+                />
+                Hapus semua sesi login di perangkat ini
+              </label>
+              {unbindError && <div className="error">{unbindError}</div>}
+            </div>
+            <div className="dialog-actions">
+              <button className="ghost" onClick={() => setShowUnbind(false)}>
+                Batal
+              </button>
+              <button className="danger" disabled={unbindBusy} onClick={doUnbind}>
+                {unbindBusy ? 'Melepas…' : 'Lepas'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
