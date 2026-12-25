@@ -9,6 +9,7 @@ publish:
   provider: github
   owner: yatnosupri535-cpu
   repo: Tools-Manager
+  releaseType: release
 win:
   target:
     - nsis
