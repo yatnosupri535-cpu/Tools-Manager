@@ -12,6 +12,7 @@ export default function App() {
   useEffect(() => {
     window.api.onLicenseState((s) => setState(s));
     window.api.onUpdateStatus((s) => setUpdate(s));
+    window.api.requestUpdateStatus().then(setUpdate);
     window.api.requestState();
   }, []);
 

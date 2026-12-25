@@ -31,5 +31,6 @@ contextBridge.exposeInMainWorld('api', {
   onUpdateStatus: (cb: (s: UpdateStatus) => void): void => {
     ipcRenderer.on('update:status', (_e, s: UpdateStatus) => cb(s));
   },
+  requestUpdateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:requestStatus'),
   installUpdate: (): Promise<boolean> => ipcRenderer.invoke('update:install'),
 });

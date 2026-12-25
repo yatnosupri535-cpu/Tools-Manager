@@ -24,6 +24,7 @@ declare global {
       setLayout(l: { sidebarOpen: boolean; hasTabs: boolean; overlayOpen: boolean }): Promise<void>;
       launchApp(exePath: string): Promise<boolean>;
       onUpdateStatus(cb: (s: UpdateStatus) => void): void;
+      requestUpdateStatus(): Promise<UpdateStatus>;
       installUpdate(): Promise<boolean>;
     };
   }
