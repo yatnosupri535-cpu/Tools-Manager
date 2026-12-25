@@ -23,7 +23,7 @@ let win: BrowserWindow | null = null;
 // Ukuran layout ditentukan PASTI di sini (bukan diukur dari DOM, yang tidak
 // reliable di WebContentsView). Nilai ini harus sama dengan CSS renderer.
 const SIDEBAR_WIDTH = 260;
-const HEADER_HEIGHT = 48;
+const HEADER_HEIGHT = 0; // header atas dihapus — tombol pindah ke sidebar, view web full ke atas
 const TABBAR_HEIGHT = 40;
 
 let layout = { sidebarOpen: true, hasTabs: false, overlayOpen: false };

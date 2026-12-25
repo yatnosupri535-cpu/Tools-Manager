@@ -100,42 +100,30 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="workspace">
-      <header>
-        <div className="header-left">
-          <button
-            className="ghost icon-btn"
-            title={sidebarOpen ? 'Sembunyikan sidebar' : 'Tampilkan sidebar'}
-            onClick={() => setSidebarOpen((v) => !v)}
-          >
-            ☰
-          </button>
-          <span className="brand">Tools Manager</span>
-        </div>
-        <div className="header-actions">
-          <button
-            className="ghost"
-            onClick={() => {
-              setShowUnbind(true);
-              setClearSessions(true);
-              setUnbindError('');
-            }}
-          >
-            Lepas Perangkat
-          </button>
-          <button className="ghost" onClick={onLogout}>
-            Ganti lisensi
-          </button>
-        </div>
-      </header>
       <div className="layout">
-        {sidebarOpen && (
+        {sidebarOpen ? (
           <Sidebar
             apps={apps}
             onAdd={() => setDialog({ open: true, editing: null })}
             onEdit={(a) => setDialog({ open: true, editing: a })}
             onDelete={remove}
             onOpen={open}
+            onToggleSidebar={() => setSidebarOpen(false)}
+            onUnbind={() => {
+              setShowUnbind(true);
+              setClearSessions(true);
+              setUnbindError('');
+            }}
+            onLogout={onLogout}
           />
+        ) : (
+          <button
+            className="floating-toggle"
+            title="Tampilkan sidebar"
+            onClick={() => setSidebarOpen(true)}
+          >
+            ☰
+          </button>
         )}
         <div className="main">
           <TabBar

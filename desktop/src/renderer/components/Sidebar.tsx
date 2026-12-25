@@ -7,12 +7,18 @@ export default function Sidebar({
   onEdit,
   onDelete,
   onOpen,
+  onToggleSidebar,
+  onUnbind,
+  onLogout,
 }: {
   apps: AppEntry[];
   onAdd: () => void;
   onEdit: (a: AppEntry) => void;
   onDelete: (a: AppEntry) => void;
   onOpen: (a: AppEntry) => void;
+  onToggleSidebar: () => void;
+  onUnbind: () => void;
+  onLogout: () => void;
 }) {
   const [search, setSearch] = useState('');
 
@@ -30,6 +36,22 @@ export default function Sidebar({
 
   return (
     <aside className="sidebar">
+      <div className="sidebar-top">
+        <button className="icon-btn" title="Sembunyikan sidebar" onClick={onToggleSidebar}>
+          ☰
+        </button>
+        <span className="brand">Tools Manager</span>
+      </div>
+
+      <div className="sidebar-actions">
+        <button className="ghost" onClick={onUnbind}>
+          Lepas Perangkat
+        </button>
+        <button className="ghost" onClick={onLogout}>
+          Ganti Lisensi
+        </button>
+      </div>
+
       <div className="sidebar-head">
         <input
           placeholder="Cari tool…"
@@ -40,6 +62,7 @@ export default function Sidebar({
           +
         </button>
       </div>
+
       <div className="sidebar-list">
         {groups.map(([cat, list]) => (
           <div key={cat} className="group">
