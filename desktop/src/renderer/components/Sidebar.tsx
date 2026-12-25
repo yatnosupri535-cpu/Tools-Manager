@@ -10,8 +10,6 @@ export default function Sidebar({
   onToggleSidebar,
   onUnbind,
   onLogout,
-  proxy,
-  onOpenProxy,
 }: {
   apps: AppEntry[];
   onAdd: () => void;
@@ -21,8 +19,6 @@ export default function Sidebar({
   onToggleSidebar: () => void;
   onUnbind: () => void;
   onLogout: () => void;
-  proxy: string | null;
-  onOpenProxy: () => void;
 }) {
   const [search, setSearch] = useState('');
 
@@ -88,12 +84,6 @@ export default function Sidebar({
           </div>
         ))}
         {groups.length === 0 && <div className="muted pad">Belum ada tool.</div>}
-      </div>
-
-      <div className="sidebar-bottom">
-        <button className={`ghost proxy-btn ${proxy ? 'active' : ''}`} onClick={onOpenProxy}>
-          🛡 {proxy ? 'Proxy Aktif' : 'Proxy Off'}
-        </button>
       </div>
     </aside>
   );

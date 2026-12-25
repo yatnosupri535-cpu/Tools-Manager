@@ -7,7 +7,6 @@ import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, del
 import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setLayout, clearAllSessions, closeAllTabs } from './tabs.js';
 import { launchDesktopApp } from './launcher.js';
 import { initUpdater } from './updater.js';
-import { setProxy, getProxy } from './proxy.js';
 import type { LicenseState } from '../shared/types.js';
 
 const REASON: Record<string, string> = {
@@ -134,12 +133,6 @@ function registerIpc(): void {
   ipcMain.handle('tools:launch', (_e, exePath: string) => {
     launchDesktopApp(exePath);
     return true;
-  });
-
-  ipcMain.handle('proxy:get', () => getProxy());
-  ipcMain.handle('proxy:set', async (_e, url: string | null) => {
-    await setProxy(url);
-    return getProxy();
   });
 }
 

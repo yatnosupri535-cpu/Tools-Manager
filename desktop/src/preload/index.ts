@@ -33,6 +33,4 @@ contextBridge.exposeInMainWorld('api', {
   },
   requestUpdateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:requestStatus'),
   installUpdate: (): Promise<boolean> => ipcRenderer.invoke('update:install'),
-  getProxy: (): Promise<string | null> => ipcRenderer.invoke('proxy:get'),
-  setProxy: (url: string | null): Promise<string | null> => ipcRenderer.invoke('proxy:set', url),
 });

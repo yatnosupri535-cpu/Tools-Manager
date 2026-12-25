@@ -280,25 +280,6 @@ button.danger {
   padding: 8px;
 }
 
-.sidebar-bottom {
-  padding: 10px 12px;
-  border-top: 1px solid var(--border);
-}
-
-.proxy-btn {
-  width: 100%;
-  text-align: left;
-}
-
-.proxy-btn.active {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.small {
-  font-size: 12px;
-}
-
 .group-title {
   font-size: 11px;
   font-weight: 600;

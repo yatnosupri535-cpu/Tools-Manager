@@ -26,8 +26,6 @@ declare global {
       onUpdateStatus(cb: (s: UpdateStatus) => void): void;
       requestUpdateStatus(): Promise<UpdateStatus>;
       installUpdate(): Promise<boolean>;
-      getProxy(): Promise<string | null>;
-      setProxy(url: string | null): Promise<string | null>;
     };
   }
 }
