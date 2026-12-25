@@ -64,7 +64,7 @@ Pertama kali start, akun admin otomatis dibuat dari env.
   — hasilnya `server/panel/dist`, diserve oleh server.
 - Set `NODE_ENV=production` supaya cookie admin `secure`.
 - Aktifkan **keep-alive** (ping berkala) supaya server tidak tidur (penting untuk
-  cek lisensi tiap 5 menit).
+  cek lisensi tiap 10 detik — hapus/reset/cabut langsung ke-logout di app member).
 - `PUBLIC_ORIGIN` = URL panel (untuk referensi CORS/origin).
 
 ## 6. Konfigurasi aplikasi desktop

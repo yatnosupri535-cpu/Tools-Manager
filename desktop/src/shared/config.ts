@@ -10,5 +10,7 @@ MCowBQYDK2VwAyEAPzbj2vdved0hLVFtGAXsyiDRC/cIhM4Qij2fWt1b3WQ=
 };
 
 export const SALT = 'tools-manager-v1';
-export const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+// Cek lisensi tiap 10 detik — supaya hapus/reset/cabut di panel langsung
+// ke-logout di app member (near-real-time), tanpa perlu tutup-buka app.
+export const CHECK_INTERVAL_MS = 10 * 1000;
 export const OFFLINE_TOLERANCE_MS = 15 * 60 * 1000;
