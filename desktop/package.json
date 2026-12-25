@@ -1,6 +1,8 @@
 {
   "name": "tools-manager-desktop",
   "version": "1.0.0",
+  "description": "Tools Manager — satu jendela untuk semua tools member kelas",
+  "author": "Tools Manager",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {
