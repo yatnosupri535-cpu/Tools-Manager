@@ -5,7 +5,7 @@ export const SERVER_URL = 'http://localhost:3000';
 // Public key BUKAN rahasia — boleh disimpan di .exe.
 export const PUBLIC_KEYS: Record<string, string> = {
   default: `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAvoOqmjYDcuEaApcBpDf3KX37TCgzL/vWjerozl/TmI0=
+MCowBQYDK2VwAyEAPzbj2vdved0hLVFtGAXsyiDRC/cIhM4Qij2fWt1b3WQ=
 -----END PUBLIC KEY-----`,
 };
 

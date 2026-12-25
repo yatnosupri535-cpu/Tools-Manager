@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "tsc && npm --prefix panel run build",
     "start": "node dist/index.js",
+    "start:deploy": "node scripts/migrate.mjs && node dist/index.js",
     "test": "tsx --test src/**/*.test.ts",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "postinstall": "npm --prefix panel install"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.0",
