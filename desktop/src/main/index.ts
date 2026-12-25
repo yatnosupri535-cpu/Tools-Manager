@@ -5,6 +5,7 @@ import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/
 import { getDeviceId } from './deviceId.js';
 import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
 import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setContentBounds } from './tabs.js';
+import { launchDesktopApp } from './launcher.js';
 import type { LicenseState } from '../shared/types.js';
 
 const REASON: Record<string, string> = {
@@ -106,6 +107,10 @@ function registerIpc(): void {
   ipcMain.handle('tabs:addProfile', (_e, appId: string) => addProfileToApp(appId));
   ipcMain.handle('tabs:setBounds', (_e, b) => setContentBounds(b));
   ipcMain.handle('tabs:openExternal', (_e, url: string) => shell.openExternal(url));
+  ipcMain.handle('tools:launch', (_e, exePath: string) => {
+    launchDesktopApp(exePath);
+    return true;
+  });
 }
 
 function createWindow(): void {

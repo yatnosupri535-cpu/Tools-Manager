@@ -17,6 +17,7 @@ declare global {
       addProfile(appId: string): Promise<string>;
       setBounds(b: { x: number; y: number; width: number; height: number }): Promise<void>;
       openExternal(url: string): Promise<void>;
+      launchApp(exePath: string): Promise<boolean>;
     };
   }
 }

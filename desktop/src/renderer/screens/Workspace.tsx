@@ -36,6 +36,10 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   }, []);
 
   async function open(app: AppEntry, profileId = 'default') {
+    if (app.kind === 'desktop') {
+      if (app.exePath) await window.api.launchApp(app.exePath);
+      return;
+    }
     const id = await window.api.openTab(app, profileId);
     if (!id) return;
     setTabs((prev) => [...prev, { id, app, profileId, title: app.name }]);

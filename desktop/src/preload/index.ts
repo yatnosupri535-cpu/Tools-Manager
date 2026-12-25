@@ -21,4 +21,5 @@ contextBridge.exposeInMainWorld('api', {
   setBounds: (b: { x: number; y: number; width: number; height: number }): Promise<void> =>
     ipcRenderer.invoke('tabs:setBounds', b),
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke('tabs:openExternal', url),
+  launchApp: (exePath: string): Promise<boolean> => ipcRenderer.invoke('tools:launch', exePath),
 });
