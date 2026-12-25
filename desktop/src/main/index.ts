@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
 import { activate, check, unbind, isValidNow } from './licenseClient.js';
 import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
@@ -130,7 +130,6 @@ function registerIpc(): void {
   ipcMain.handle('tabs:close', (_e, tabId: string) => closeTab(tabId));
   ipcMain.handle('tabs:addProfile', (_e, appId: string) => addProfileToApp(appId));
   ipcMain.handle('tabs:setLayout', (_e, l) => setLayout(l));
-  ipcMain.handle('tabs:openExternal', (_e, url: string) => shell.openExternal(url));
   ipcMain.handle('tools:launch', (_e, exePath: string) => {
     launchDesktopApp(exePath);
     return true;

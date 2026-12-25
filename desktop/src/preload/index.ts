@@ -25,9 +25,8 @@ contextBridge.exposeInMainWorld('api', {
   focusTab: (tabId: string): Promise<void> => ipcRenderer.invoke('tabs:focus', tabId),
   closeTab: (tabId: string): Promise<void> => ipcRenderer.invoke('tabs:close', tabId),
   addProfile: (appId: string): Promise<string> => ipcRenderer.invoke('tabs:addProfile', appId),
-  setLayout: (l: { sidebarOpen: boolean; hasTabs: boolean }): Promise<void> =>
+  setLayout: (l: { sidebarOpen: boolean; hasTabs: boolean; overlayOpen: boolean }): Promise<void> =>
     ipcRenderer.invoke('tabs:setLayout', l),
-  openExternal: (url: string): Promise<void> => ipcRenderer.invoke('tabs:openExternal', url),
   launchApp: (exePath: string): Promise<boolean> => ipcRenderer.invoke('tools:launch', exePath),
   onUpdateStatus: (cb: (s: UpdateStatus) => void): void => {
     ipcRenderer.on('update:status', (_e, s: UpdateStatus) => cb(s));

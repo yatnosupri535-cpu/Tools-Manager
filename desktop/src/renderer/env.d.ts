@@ -22,7 +22,6 @@ declare global {
       closeTab(tabId: string): Promise<void>;
       addProfile(appId: string): Promise<string>;
       setLayout(l: { sidebarOpen: boolean; hasTabs: boolean; overlayOpen: boolean }): Promise<void>;
-      openExternal(url: string): Promise<void>;
       launchApp(exePath: string): Promise<boolean>;
       onUpdateStatus(cb: (s: UpdateStatus) => void): void;
       installUpdate(): Promise<boolean>;

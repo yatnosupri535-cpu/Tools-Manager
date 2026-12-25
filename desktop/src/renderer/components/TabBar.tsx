@@ -12,14 +12,12 @@ export default function TabBar({
   activeId,
   onFocus,
   onClose,
-  onOpenExternal,
   onAddAccount,
 }: {
   tabs: TabInfo[];
   activeId: string | null;
   onFocus: (id: string) => void;
   onClose: (id: string) => void;
-  onOpenExternal: (url: string) => void;
   onAddAccount: () => void;
 }) {
   if (tabs.length === 0) return null;
@@ -48,14 +46,9 @@ export default function TabBar({
         ))}
       </div>
       {active?.app.kind === 'web' && (
-        <div className="tab-actions">
-          <button className="mini" onClick={onAddAccount}>
-            + Tambah akun
-          </button>
-          <button className="mini" onClick={() => onOpenExternal(active.app.url!)}>
-            Buka di browser
-          </button>
-        </div>
+        <button className="new-tab" title="Tambah akun" onClick={onAddAccount}>
+          +
+        </button>
       )}
     </div>
   );

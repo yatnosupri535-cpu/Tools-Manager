@@ -69,10 +69,6 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
     await open(active.app, pid);
   }
 
-  function openExternal(url: string) {
-    window.api.openExternal(url);
-  }
-
   async function save(entry: AppEntry) {
     const isEdit = Boolean(dialog.editing);
     setApps(await window.api.upsertApp(entry));
@@ -131,7 +127,6 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
             activeId={activeId}
             onFocus={focus}
             onClose={close}
-            onOpenExternal={openExternal}
             onAddAccount={addAccount}
           />
           <div className="content">
