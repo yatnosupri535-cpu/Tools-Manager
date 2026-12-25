@@ -37,3 +37,9 @@ test('GET /api/admin/licenses tanpa login → 401', async () => {
   const res = await app.inject({ method: 'GET', url: '/api/admin/licenses' });
   assert.equal(res.statusCode, 401);
 });
+
+test('GET / menyajikan panel admin (static)', async () => {
+  const res = await app.inject({ method: 'GET', url: '/' });
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['content-type'] ?? '', /text\/html/);
+});

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type LicenseRow } from '../api';
 import LicenseTable from '../components/LicenseTable';
+import GenerateDialog from '../components/GenerateDialog';
 
 const PAGE_SIZE = 25;
 
@@ -11,6 +12,21 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [error, setError] = useState('');
+  const [showGenerate, setShowGenerate] = useState(false);
+
+  async function exportCsv() {
+    try {
+      const blob = await api.exportCsv();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lisensi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -33,9 +49,15 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
     <div className="dashboard">
       <header>
         <h1>Panel Admin</h1>
-        <button className="ghost" onClick={onLogout}>
-          Keluar
-        </button>
+        <div className="header-actions">
+          <button className="ghost" onClick={exportCsv}>
+            Export CSV
+          </button>
+          <button onClick={() => setShowGenerate(true)}>Generate</button>
+          <button className="ghost" onClick={onLogout}>
+            Keluar
+          </button>
+        </div>
       </header>
       <main>
         <div className="toolbar">
@@ -75,6 +97,9 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
           </button>
         </div>
       </main>
+      {showGenerate && (
+        <GenerateDialog onClose={() => setShowGenerate(false)} onGenerated={load} />
+      )}
     </div>
   );
 }

@@ -116,6 +116,24 @@ button.ghost {
   font-size: 18px;
 }
 
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 160px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fafbfc;
+  color: var(--text);
+  resize: vertical;
+}
+
 .dashboard main {
   padding: 24px;
 }
