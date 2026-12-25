@@ -1,4 +1,4 @@
-import type { LicenseState } from '../shared/types';
+import type { LicenseState, AppEntry } from '../shared/types';
 
 declare global {
   interface Window {
@@ -8,6 +8,9 @@ declare global {
       clearKey(): Promise<{ ok: boolean }>;
       requestState(): Promise<boolean>;
       onLicenseState(cb: (s: LicenseState) => void): void;
+      listApps(): Promise<AppEntry[]>;
+      upsertApp(entry: AppEntry): Promise<AppEntry[]>;
+      deleteApp(id: string): Promise<AppEntry[]>;
     };
   }
 }

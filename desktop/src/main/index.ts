@@ -3,7 +3,7 @@ import path from 'node:path';
 import { activate, check, isValidNow } from './licenseClient.js';
 import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
 import { getDeviceId } from './deviceId.js';
-import { getLicenseKey, setLicenseKey, clearLicenseKey } from './store.js';
+import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
 import type { LicenseState } from '../shared/types.js';
 
 const REASON: Record<string, string> = {
@@ -87,6 +87,16 @@ function registerIpc(): void {
   ipcMain.handle('license:requestState', async () => {
     await verifyCurrent();
     return true;
+  });
+
+  ipcMain.handle('tools:list', () => listApps());
+  ipcMain.handle('tools:upsert', (_e, entry) => {
+    upsertApp(entry);
+    return listApps();
+  });
+  ipcMain.handle('tools:delete', (_e, id: string) => {
+    deleteApp(id);
+    return listApps();
   });
 }
 
