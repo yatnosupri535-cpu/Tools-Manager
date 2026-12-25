@@ -17,6 +17,7 @@ export interface AppEntry {
   exePath?: string;
   icon?: string;
   category?: string;
+  profiles?: string[];
 }
 
 export interface LicenseState {

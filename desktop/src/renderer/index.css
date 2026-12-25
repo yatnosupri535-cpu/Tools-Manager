@@ -281,3 +281,75 @@ select {
   margin-top: 4px;
 }
 
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #eef2f7;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tab-close {
+  background: transparent;
+  color: inherit;
+  padding: 0 2px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.tab-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button.mini {
+  padding: 4px 9px;
+  font-size: 12px;
+  background: #eef2f7;
+  color: var(--text);
+  border-radius: 6px;
+}
+
+.content {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+
+

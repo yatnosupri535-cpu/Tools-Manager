@@ -11,6 +11,12 @@ declare global {
       listApps(): Promise<AppEntry[]>;
       upsertApp(entry: AppEntry): Promise<AppEntry[]>;
       deleteApp(id: string): Promise<AppEntry[]>;
+      openTab(app: AppEntry, profileId?: string): Promise<string>;
+      focusTab(tabId: string): Promise<void>;
+      closeTab(tabId: string): Promise<void>;
+      addProfile(appId: string): Promise<string>;
+      setBounds(b: { x: number; y: number; width: number; height: number }): Promise<void>;
+      openExternal(url: string): Promise<void>;
     };
   }
 }

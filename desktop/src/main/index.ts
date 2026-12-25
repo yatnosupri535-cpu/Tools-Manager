@@ -1,9 +1,10 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { activate, check, isValidNow } from './licenseClient.js';
 import { PUBLIC_KEYS, CHECK_INTERVAL_MS, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
 import { getDeviceId } from './deviceId.js';
 import { getLicenseKey, setLicenseKey, clearLicenseKey, listApps, upsertApp, deleteApp } from './store.js';
+import { initTabs, openWebTab, focusTab, closeTab, addProfileToApp, setContentBounds } from './tabs.js';
 import type { LicenseState } from '../shared/types.js';
 
 const REASON: Record<string, string> = {
@@ -98,6 +99,13 @@ function registerIpc(): void {
     deleteApp(id);
     return listApps();
   });
+
+  ipcMain.handle('tabs:open', (_e, app, profileId: string) => openWebTab(app, profileId));
+  ipcMain.handle('tabs:focus', (_e, tabId: string) => focusTab(tabId));
+  ipcMain.handle('tabs:close', (_e, tabId: string) => closeTab(tabId));
+  ipcMain.handle('tabs:addProfile', (_e, appId: string) => addProfileToApp(appId));
+  ipcMain.handle('tabs:setBounds', (_e, b) => setContentBounds(b));
+  ipcMain.handle('tabs:openExternal', (_e, url: string) => shell.openExternal(url));
 }
 
 function createWindow(): void {
@@ -114,6 +122,7 @@ function createWindow(): void {
     },
   });
 
+  initTabs(win);
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
 }
 

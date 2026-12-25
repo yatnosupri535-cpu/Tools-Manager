@@ -1,5 +1,6 @@
 import { app } from 'electron';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { AppEntry } from '../shared/types.js';
 
@@ -63,4 +64,15 @@ export function deleteApp(id: string): void {
   const d = load();
   d.apps = d.apps.filter((a) => a.id !== id);
   save();
+}
+
+export function addProfile(appId: string): string {
+  const d = load();
+  const a = d.apps.find((x) => x.id === appId);
+  if (!a) throw new Error('app not found');
+  const id = randomUUID();
+  a.profiles = a.profiles ?? [];
+  a.profiles.push(id);
+  save();
+  return id;
 }
