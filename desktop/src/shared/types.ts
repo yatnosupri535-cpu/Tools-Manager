@@ -18,3 +18,8 @@ export interface AppEntry {
   icon?: string;
   category?: string;
 }
+
+export interface LicenseState {
+  ok: boolean;
+  reason: string;
+}

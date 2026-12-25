@@ -1,5 +1,5 @@
 import { verify } from 'node:crypto';
-import { SERVER_URL } from '../shared/config.js';
+import { SERVER_URL, OFFLINE_TOLERANCE_MS } from '../shared/config.js';
 import type { SignedStatus } from '../shared/types.js';
 
 export async function activate(key: string, deviceId: string): Promise<SignedStatus> {
@@ -30,17 +30,18 @@ function canonical(payload: Record<string, unknown>): Buffer {
   return Buffer.from(JSON.stringify(sorted), 'utf8');
 }
 
-// monotonicMs = uptime proses (performance.now/process.uptime), bukan jam dinding,
-// supaya memundurkan jam sistem tidak menambah jendela offline.
+// Jendela offline dihitung dari delta jam monotonic (process.uptime), bukan jam
+// dinding, supaya memundurkan jam sistem tidak menambah toleransi.
 export function isValidNow(
   s: SignedStatus,
   publicKeys: Record<string, string>,
-  monotonicMs: number,
+  receivedAtMonotonic: number,
+  nowMonotonic: number,
 ): boolean {
   const publicKeyPem = publicKeys[s.kid];
   if (!publicKeyPem) return false;
   const { signature, kid: _kid, ...payload } = s;
   const ok = verify(null, canonical(payload), publicKeyPem, Buffer.from(signature, 'base64'));
   if (!ok) return false;
-  return monotonicMs <= new Date(s.notAfter).getTime();
+  return nowMonotonic - receivedAtMonotonic <= OFFLINE_TOLERANCE_MS;
 }
