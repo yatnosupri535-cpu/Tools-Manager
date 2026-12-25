@@ -119,3 +119,180 @@ button.ghost {
 .dashboard main {
   padding: 24px;
 }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.toolbar input {
+  flex: 1;
+  max-width: 320px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+table.licenses {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+table.licenses th,
+table.licenses td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+table.licenses th {
+  color: var(--muted);
+  font-weight: 600;
+  background: #fafbfc;
+}
+
+table.licenses code {
+  background: #eef2f7;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge.unused {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.badge.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge.expired {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge.revoked {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+button.mini {
+  padding: 4px 9px;
+  font-size: 12px;
+  background: #eef2f7;
+  color: var(--text);
+  border-radius: 6px;
+}
+
+button.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+button.mini.danger {
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+td.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+
+.dialog {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+}
+
+.dialog h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.dialog-body {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.dialog-body p {
+  margin: 8px 0;
+}
+
+.dialog-body .muted {
+  color: var(--muted);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.dialog-body .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #111827;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 60;
+}
+
