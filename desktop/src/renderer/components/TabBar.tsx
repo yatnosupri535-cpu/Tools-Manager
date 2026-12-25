@@ -25,6 +25,11 @@ export default function TabBar({
 
   return (
     <div className="tabbar">
+      {active?.app.kind === 'web' && (
+        <button className="new-tab" title="Tambah akun" onClick={onAddAccount}>
+          +
+        </button>
+      )}
       <div className="tabs">
         {tabs.map((t) => (
           <div
@@ -45,11 +50,6 @@ export default function TabBar({
           </div>
         ))}
       </div>
-      {active?.app.kind === 'web' && (
-        <button className="new-tab" title="Tambah akun" onClick={onAddAccount}>
-          +
-        </button>
-      )}
     </div>
   );
 }

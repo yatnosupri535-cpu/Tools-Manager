@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import ToolDialog from '../components/ToolDialog';
+import ProxyDialog from '../components/ProxyDialog';
 import TabBar, { type TabInfo } from '../components/TabBar';
 import type { AppEntry } from '../../shared/types';
 
@@ -18,6 +19,8 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   const [unbindError, setUnbindError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [proxy, setProxy] = useState<string | null>(null);
+  const [showProxy, setShowProxy] = useState(false);
   const toastTimer = useRef<number | null>(null);
 
   function showToast(msg: string) {
@@ -28,6 +31,7 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => {
     window.api.listApps().then(setApps);
+    window.api.getProxy().then(setProxy);
   }, []);
 
   // Kirim state layout ke main — main yang hitung posisi view web dari ukuran
@@ -81,6 +85,13 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
     showToast('Tool dihapus');
   }
 
+  async function saveProxy(url: string | null) {
+    const p = await window.api.setProxy(url);
+    setProxy(p);
+    setShowProxy(false);
+    showToast(p ? 'Proxy aktif' : 'Proxy dimatikan');
+  }
+
   async function doUnbind() {
     setUnbindBusy(true);
     setUnbindError('');
@@ -111,6 +122,8 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
               setUnbindError('');
             }}
             onLogout={onLogout}
+            proxy={proxy}
+            onOpenProxy={() => setShowProxy(true)}
           />
         ) : (
           <button
@@ -140,6 +153,13 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
           initial={dialog.editing}
           onClose={() => setDialog({ open: false, editing: null })}
           onSave={save}
+        />
+      )}
+      {showProxy && (
+        <ProxyDialog
+          current={proxy}
+          onClose={() => setShowProxy(false)}
+          onSave={saveProxy}
         />
       )}
       {showUnbind && (

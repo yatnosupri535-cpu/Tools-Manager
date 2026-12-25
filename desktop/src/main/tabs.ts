@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { AppEntry } from '../shared/types.js';
 import { addProfile, listApps } from './store.js';
+import { applyProxyToSession } from './proxy.js';
 
 const SLEEP_AFTER_MS = 10 * 60 * 1000;
 const SLEEP_CHECK_MS = 60 * 1000;
@@ -86,6 +87,8 @@ function createView(app: AppEntry, profileId: string): WebContentsView {
       defaultPath: join(app.getPath('downloads'), item.getFilename()),
     });
   });
+  // Terapkan proxy yang sedang aktif (kalau ada) ke tab baru.
+  applyProxyToSession(view.webContents.session).catch(() => {});
   return view;
 }
 
