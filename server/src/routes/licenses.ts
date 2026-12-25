@@ -22,12 +22,12 @@ export function licenseRoutes(app: FastifyInstance): void {
       const body = req.body as { memberName?: string; count?: number; durationDays?: number };
       if (!body.durationDays) return reply.code(400).send({ error: 'durationDays wajib' });
       try {
-        const { keys } = await generateLicenses({
+        const result = await generateLicenses({
           memberName: body.memberName,
           count: body.count ?? 1,
           durationDays: body.durationDays,
         });
-        return { keys };
+        return { keys: result.map((r) => r.key) };
       } catch (e: any) {
         return reply.code(400).send({ error: e.message });
       }
