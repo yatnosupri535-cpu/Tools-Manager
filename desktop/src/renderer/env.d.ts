@@ -25,6 +25,7 @@ declare global {
       launchApp(exePath: string): Promise<boolean>;
       onUpdateStatus(cb: (s: UpdateStatus) => void): void;
       requestUpdateStatus(): Promise<UpdateStatus>;
+      checkUpdateNow(): Promise<boolean>;
       installUpdate(): Promise<boolean>;
     };
   }

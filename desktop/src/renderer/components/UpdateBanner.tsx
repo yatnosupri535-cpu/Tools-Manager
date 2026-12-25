@@ -25,7 +25,8 @@ export default function UpdateBanner({
   if (update.status === 'error') {
     return (
       <div className="update-banner subtle">
-        Update gagal: {update.message}
+        <span>Update gagal. Coba lagi sebentar.</span>
+        <button onClick={() => window.api.checkUpdateNow()}>Coba lagi</button>
       </div>
     );
   }
