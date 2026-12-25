@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import ToolDialog from '../components/ToolDialog';
 import TabBar, { type TabInfo } from '../components/TabBar';
@@ -16,28 +16,45 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   const [clearSessions, setClearSessions] = useState(true);
   const [unbindBusy, setUnbindBusy] = useState(false);
   const [unbindError, setUnbindError] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  const reportBounds = useCallback(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    window.api.setBounds({ x: r.x, y: r.y, width: r.width, height: r.height });
+  }, []);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3000);
+  }
 
   useEffect(() => {
     window.api.listApps().then(setApps);
   }, []);
 
   useEffect(() => {
+    reportBounds();
     const el = contentRef.current;
     if (!el) return;
-    const report = () => {
-      const r = el.getBoundingClientRect();
-      window.api.setBounds({ x: r.x, y: r.y, width: r.width, height: r.height });
-    };
-    report();
-    const ro = new ResizeObserver(report);
+    const ro = new ResizeObserver(reportBounds);
     ro.observe(el);
-    window.addEventListener('resize', report);
+    window.addEventListener('resize', reportBounds);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', report);
+      window.removeEventListener('resize', reportBounds);
     };
-  }, []);
+  }, [reportBounds]);
+
+  // Re-lapor bounds saat tab / sidebar berubah (posisi & ukuran konten berubah).
+  useEffect(() => {
+    requestAnimationFrame(reportBounds);
+  }, [tabs, sidebarOpen, reportBounds]);
 
   async function open(app: AppEntry, profileId = 'default') {
     if (app.kind === 'desktop') {
@@ -73,12 +90,15 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   }
 
   async function save(entry: AppEntry) {
+    const isEdit = Boolean(dialog.editing);
     setApps(await window.api.upsertApp(entry));
     setDialog({ open: false, editing: null });
+    showToast(isEdit ? 'Tool diperbarui' : 'Tool ditambahkan');
   }
 
   async function remove(a: AppEntry) {
     setApps(await window.api.deleteApp(a.id));
+    showToast('Tool dihapus');
   }
 
   async function doUnbind() {
@@ -97,7 +117,16 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="workspace">
       <header>
-        <span className="brand">Tools Manager</span>
+        <div className="header-left">
+          <button
+            className="ghost icon-btn"
+            title={sidebarOpen ? 'Sembunyikan sidebar' : 'Tampilkan sidebar'}
+            onClick={() => setSidebarOpen((v) => !v)}
+          >
+            ☰
+          </button>
+          <span className="brand">Tools Manager</span>
+        </div>
         <div className="header-actions">
           <button
             className="ghost"
@@ -115,13 +144,15 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
         </div>
       </header>
       <div className="layout">
-        <Sidebar
-          apps={apps}
-          onAdd={() => setDialog({ open: true, editing: null })}
-          onEdit={(a) => setDialog({ open: true, editing: a })}
-          onDelete={remove}
-          onOpen={open}
-        />
+        {sidebarOpen && (
+          <Sidebar
+            apps={apps}
+            onAdd={() => setDialog({ open: true, editing: null })}
+            onEdit={(a) => setDialog({ open: true, editing: a })}
+            onDelete={remove}
+            onOpen={open}
+          />
+        )}
         <div className="main">
           <TabBar
             tabs={tabs}
@@ -136,6 +167,7 @@ export default function Workspace({ onLogout }: { onLogout: () => void }) {
           </div>
         </div>
       </div>
+      {toast && <div className="toast-top">{toast}</div>}
       {dialog.open && (
         <ToolDialog
           initial={dialog.editing}
